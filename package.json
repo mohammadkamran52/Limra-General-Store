@@ -1,0 +1,9 @@
+{
+    "name": "store-app",
+    "private": true,
+    "workspaces": ["client", "server"],
+    "scripts": {
+      "dev": "npm run dev -w client",
+      "build": "npm run build -w client"
+    }
+  }
