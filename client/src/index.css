@@ -1,1 +1,11 @@
 @import "tailwindcss";
+
+@theme {
+  --color-accent: #15803d;
+  --color-page: #eef3ef;
+  --shadow-clay: 8px 8px 18px rgb(0 0 0 / .12), inset -4px -4px 8px rgb(0 0 0 / .07), inset 4px 4px 8px rgb(255 255 255 / .9);
+  --shadow-clay-button: 5px 5px 10px rgb(0 0 0 / .18), inset -3px -3px 6px rgb(0 0 0 / .2), inset 3px 3px 6px rgb(255 255 255 / .35);
+  --shadow-clay-in: inset 3px 3px 7px rgb(0 0 0 / .12), inset -3px -3px 7px rgb(255 255 255 / .9);
+}
+
+body { @apply bg-page text-lg text-slate-900; }
