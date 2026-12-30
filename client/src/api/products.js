@@ -12,6 +12,9 @@ function check(product) {
   if (!units.includes(product.unit)) fields.unit = 'Choose a unit';
   if (!isWhole(product.sellingPricePaise)) fields.sellingPricePaise = 'Enter a valid price';
   if (!isWhole(product.reorderLevelMilli)) fields.reorderLevelMilli = 'Enter a valid quantity';
+  if (product.unit === 'piece' && product.reorderLevelMilli % 1000 !== 0) {
+    fields.reorderLevelMilli = 'Enter a whole number';
+  }
   return fields;
 }
 
@@ -41,6 +44,9 @@ export async function updateProduct(id, changes) {
   if (!product) return fail(404, 'Product not found');
   const next = { ...product, ...pick(changes) };
   const fields = check(next);
+  if (next.unit !== product.unit && product.stockMilli > 0) {
+    fields.unit = 'Unit cannot change while there is stock';
+  }
   if (Object.keys(fields).length) return fail(400, 'Please check the form', fields);
   Object.assign(product, next);
   return respond({ data: product });
