@@ -1,5 +1,6 @@
 import { sales } from '../mocks/sales.js';
 import { products } from '../mocks/products.js';
+import { customers } from '../mocks/customers.js';
 import { lineTotalPaise } from '../utils/money.js';
 import { ApiError, once, respond, fail } from './client.js';
 
@@ -39,6 +40,9 @@ function saveSale({ customerId = null, items, discountPaise = 0, paidPaise, meth
   if (paidPaise < totalPaise && !customerId) {
     throw new ApiError(400, 'Choose a customer for credit');
   }
+  const customer = customerId ? customers.find((c) => c.id === customerId) : null;
+  if (customerId && !customer) throw new ApiError(404, 'Customer not found');
+  if (!['cash', 'upi'].includes(method)) throw new ApiError(400, 'Choose cash or UPI');
 
   // All checks passed. Only now change the data.
   for (const [product, qty] of needed) product.stockMilli -= qty;
@@ -47,7 +51,7 @@ function saveSale({ customerId = null, items, discountPaise = 0, paidPaise, meth
     id: crypto.randomUUID(),
     invoiceNo: Math.max(0, ...sales.map((s) => s.invoiceNo)) + 1,
     date: new Date().toISOString(),
-    customer: customerId ? { id: customerId, name: 'Test customer' } : null,
+    customer: customer ? { id: customer.id, name: customer.name } : null,
     items: lines, discountPaise, totalPaise, paidPaise, method, status: 'active',
   };
   sales.push(sale);
