@@ -67,3 +67,18 @@ export async function getSale(id) {
   if (!sale) return fail(404, 'Sale not found');
   return respond({ data: sale });
 }
+
+export async function listSales({ from = '', to = '', page = 1, pageSize = 20 } = {}) {
+  // A day is midnight to midnight in India (+05:30).
+  const start = from ? Date.parse(`${from}T00:00:00.000+05:30`) : -Infinity;
+  const end = to ? Date.parse(`${to}T23:59:59.999+05:30`) : Infinity;
+  const size = Math.min(pageSize, 100);
+  const found = sales
+    .filter((s) => Date.parse(s.date) >= start && Date.parse(s.date) <= end)
+    .sort((a, b) => b.invoiceNo - a.invoiceNo); // newest first
+  const data = found.slice((page - 1) * size, page * size).map(
+    ({ id, invoiceNo, date, customer, totalPaise, paidPaise, method, status }) =>
+      ({ id, invoiceNo, date, customer, totalPaise, paidPaise, method, status }),
+  );
+  return respond({ data, meta: { page, pageSize: size, total: found.length } });
+}

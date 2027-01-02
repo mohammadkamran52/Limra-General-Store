@@ -26,7 +26,7 @@ export default function Layout() {
   const closeMenu = () => setOpen(false)
 
   return (
-    <div className="min-h-screen md:flex md:items-start md:gap-4 md:p-4 print:block print:p-0">
+    <div className="min-h-screen md:flex md:items-start md:gap-4 md:p-4 print:block print:min-h-0 print:p-0">
       <header className="flex items-center justify-between gap-2 p-3 md:hidden print:hidden">
         <Button
           variant="secondary"

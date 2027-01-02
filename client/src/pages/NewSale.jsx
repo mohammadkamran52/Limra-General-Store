@@ -6,6 +6,7 @@ import ProductSearch from '../components/sales/ProductSearch'
 import Button from '../components/ui/Button'
 import { formatPaise, lineTotalPaise, rupeesToPaise } from '../utils/money'
 import { formatQty, qtyToMilli } from '../utils/quantity'
+import { Link } from 'react-router'
 
 const emptyForm = { mode: 'full', method: 'cash', discount: '', paid: '', customer: null }
 const toPaise = (text) => (text.trim() ? rupeesToPaise(text) : 0)
@@ -27,6 +28,7 @@ export default function NewSale() {
   const [pending, setPending] = useState(null) // { body, key } not yet confirmed
   const [message, setMessage] = useState('')
   const [notice, setNotice] = useState('')
+  const [savedId, setSavedId] = useState(null)
   const [saleCount, setSaleCount] = useState(0)
   const searchRef = useRef(null)
 
@@ -50,6 +52,7 @@ export default function NewSale() {
 
   function addProduct(product) {
     setNotice('')
+    setSavedId(null)
     const details = {
       productId: product.id, name: product.name, unit: product.unit,
       pricePaise: product.sellingPricePaise, stockMilli: product.stockMilli,
@@ -85,6 +88,7 @@ export default function NewSale() {
     try {
       const { data } = await createSale(attempt.body, attempt.key)
       setNotice(`Saved invoice ${data.invoiceNo}: ${formatPaise(data.totalPaise)}`)
+      setSavedId(data.id)
       setCart([])
       setForm(emptyForm)
       setFocus(null)
@@ -106,7 +110,10 @@ export default function NewSale() {
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">New sale</h1>
-      <p role="status" className="font-semibold">{notice}</p>
+      <p role="status" className="font-semibold">
+        {notice}
+        {savedId && <Link to={`/sales/${savedId}`} className="ml-3 underline">Open invoice</Link>}
+      </p>
       <fieldset disabled={saving || pending !== null} className="grid min-w-0 gap-4 lg:grid-cols-2 lg:items-start">
         <div className="min-w-0 space-y-4">
           <ProductSearch key={saleCount} inputRef={searchRef} onAdd={addProduct} />
